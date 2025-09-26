@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RPA 2025 • Gerador (INSS e IRRF atualizados)</title>
+<style>
+:root{
+  --c-primary:#04294B;
+  --c-accent:#FF7A00;
+  --c-neutral:#708090;
+  --c-ok:#2ECC71;
+  --c-bg:#FFFFFF;
+  --c-alt:#F5F5DC;
+  --radius:12px;
+  --shadow:0 6px 20px rgba(4,41,75,.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#f7fbff;color:#1c2733;font-family:Inter,system-ui,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif;line-height:1.45}
+.container{max-width:1160px;margin:32px auto;padding:0 16px}
+.header{
+  background:linear-gradient(135deg,var(--c-primary),#0a3d6f);
+  color:#fff;border-radius:var(--radius);padding:24px 20px;margin-bottom:20px;box-shadow:var(--shadow)
+}
+.header h1{margin:0 0 6px;font-size:22px;letter-spacing:.2px}
+.header p{margin:0;opacity:.9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{
+  background:#fff;border-radius:var(--radius);padding:18px 16px;box-shadow:var(--shadow);border:1px solid rgba(4,41,75,.06)
+}
+.section-title{font-weight:700;color:var(--c-primary);margin:6px 0 14px;font-size:15px}
+.row{display:grid;grid-template-columns:220px 1fr;align-items:center;gap:10px;margin:8px 0}
+.row textarea{min-height:70px;padding:10px}
+label{font-weight:600;font-size:13px;color:#102334}
+input,select,textarea{
+  width:100%;padding:10px 12px;border:1px solid #d8e2ee;border-radius:10px;background:#fff;font-size:14px;
+  transition:border .2s,box-shadow .2s
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#9fc3ff;box-shadow:0 0 0 3px rgba(64,150,255,.12)}
+.hint{font-size:12px;color:#5c6a78;margin-top:-4px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#eef5ff;border:1px solid #cfe1ff;color:#2a4b7c;font-size:12px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:720px){.row{grid-template-columns:1fr} .split{grid-template-columns:1fr}}
+
+.kpi{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px
+}
+.kpi .box{background:#fff;border-radius:12px;padding:12px;border:1px solid #e8eef6;text-align:center;box-shadow:var(--shadow)}
+.kpi .box h3{margin:2px 0;font-size:18px;color:#0b1f33}
+.kpi .box p{margin:0;font-size:12px;color:#5e738a}
+.kpi .box.ok h3{color:var(--c-ok)}
+.kpi .box.att h3{color:#c26a00}
+
+.table{
+  width:100%;border-collapse:separate;border-spacing:0 6px;margin-top:8px
+}
+.table th, .table td{padding:10px 12px;background:#fff;border:1px solid #e8eef6}
+.table th{background:#f5f9ff;color:#2a4162;text-align:left;font-size:12px}
+.table td{font-size:14px}
+.table tr td:first-child, .table tr th:first-child{border-top-left-radius:10px;border-bottom-left-radius:10px}
+.table tr td:last-child, .table tr th:last-child{border-top-right-radius:10px;border-bottom-right-radius:10px}
+
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button{
+  appearance:none;border:none;background:var(--c-primary);color:#fff;padding:10px 14px;border-radius:999px;font-weight:700;
+  cursor:pointer;box-shadow:var(--shadow);letter-spacing:.2px
+}
+button.secondary{background:#fff;color:var(--c-primary);border:1px solid #cfe1ff}
+button.accent{background:var(--c-accent)}
+button.ghost{background:transparent;color:var(--c-primary);border:1px dashed #c4d8ff}
+button:disabled{opacity:.45;cursor:not-allowed}
+
+.note{background:var(--c-alt);border:1px solid #e5dcc3;color:#4d493f;border-radius:12px;padding:10px 12px;font-size:13px}
+.footer{margin:24px 0 12px;text-align:center;color:#6d7c8f;font-size:12px}
+
+.print-area{display:none}
+@media print{
+  body{background:#fff}
+  .header, .card:not(.print-area), .actions, .footer{display:none !important}
+  .print-area{display:block !important;box-shadow:none;border:none}
+}
+
+.separator{height:1px;background:linear-gradient(90deg,transparent,#e7eef8,transparent);margin:10px 0}
+
+small.mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;color:#5c6a78}
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>RPA 2025 • Gerador de Recibo (INSS e IRRF atualizados)</h1>
+      <p>Preencha os dados do tomador e do prestador. Os cálculos são feitos automaticamente conforme as regras de 2025.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="section-title">1) Dados do Tomador</div>
+        <div class="row"><label>Razão social *</label><input id="tomadorNome" placeholder="Empresa XYZ LTDA"></div>
+        <div class="row"><label>CNPJ *</label><input id="tomadorCnpj" placeholder="00.000.000/0001-00"></div>
+        <div class="row"><label>Município/UF</label><input id="tomadorMun" placeholder="Vitória/ES"></div>
+        <div class="row"><label>Endereço</label><input id="tomadorEnd" placeholder="Rua, nº, bairro"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">2) Dados do Prestador (Autônomo)</div>
+        <div class="row"><label>Nome *</label><input id="prestNome" placeholder="Nome completo"></div>
+        <div class="row"><label>CPF *</label><input id="prestCpf" placeholder="000.000.000-00"></div>
+        <div class="row"><label>NIT/PIS</label><input id="prestNIT" placeholder="PIS/NIT"></div>
+        <div class="row"><label>Município/UF</label><input id="prestMun" placeholder="Vila Velha/ES"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">3) Serviço & Competência</div>
+        <div class="row"><label>Descrição do serviço</label><textarea id="desc"></textarea></div>
+        <div class="row split">
+          <div>
+            <label>Data do pagamento *</label>
+            <input id="dataPagto" type="date">
+            <div class="hint">Define a tabela do IRRF (jan–abr ou a partir de mai/2025).</div>
+          </div>
+          <div>
+            <label>Competência (mês/ano)</label>
+            <input id="competencia" type="month">
+          </div>
+        </div>
+        <div class="row split">
+          <div>
+            <label>Valor bruto do RPA (R$) *</label>
+            <input id="bruto" inputmode="decimal" placeholder="0,00">
+          </div>
+          <div>
+            <label>É TAC (transportador autônomo)?</label>
+            <select id="isTAC">
+              <option value="nao">Não</option>
+              <option value="sim">Sim</option>
+            </select>
+            <div class="hint">Para TAC, a base previdenciária utiliza 20% do valor do frete.</div>
+          </div>
+        </div>
+        <div class="row split">
+          <div>
+            <label>Alíquota de ISS (%)</label>
+            <input id="issAliq" inputmode="decimal" placeholder="0,00">
+          </div>
+          <div>
+            <label>Retém ISS na fonte?</label>
+            <select id="issRetem">
+              <option value="nao">Não</option>
+              <option value="sim">Sim</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">4) Deduções para IRRF</div>
+        <div class="row"><label>Nº de dependentes</label><input id="deps" inputmode="numeric" value="0"></div>
+        <div class="row"><label>Pensão alimentícia dedutível (R$)</label><input id="pensao" inputmode="decimal" placeholder="0,00"></div>
+        <div class="row"><label>Opção de cálculo</label>
+          <select id="opcaoIR">
+            <option>Automático</option>
+            <option>Deduções Legais</option>
+            <option>Desconto Simplificado</option>
+          </select>
+        </div>
+        <div class="note">
+          <b>Regra do IRRF:</b> a fonte pagadora deve usar <u>o método mais favorável</u> entre as deduções legais
+          (INSS + dependentes + pensão) e o desconto simplificado mensal do período. Valores oficiais de 2025.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">5) Resultados (automático)</div>
+        <div class="kpi">
+          <div class="box"><p>Base INSS</p><h3 id="kBaseINSS">R$ 0,00</h3></div>
+          <div class="box"><p>INSS (11% c/ teto)</p><h3 id="kINSS">R$ 0,00</h3></div>
+          <div class="box att"><p>IRRF</p><h3 id="kIR">R$ 0,00</h3></div>
+          <div class="box ok"><p>Líquido ao autônomo</p><h3 id="kLiquido">R$ 0,00</h3></div>
+        </div>
+
+        <table class="table">
+          <thead><tr><th>Descrição</th><th>Valor</th></tr></thead>
+          <tbody>
+            <tr><td>Valor bruto do RPA</td><td id="tBruto">R$ 0,00</td></tr>
+            <tr><td>Base INSS</td><td id="tBaseINSS">R$ 0,00</td></tr>
+            <tr><td>INSS retido (11%)</td><td id="tINSS">R$ 0,00</td></tr>
+            <tr><td>Base Legal p/ IRRF</td><td id="tBaseLegal">R$ 0,00</td></tr>
+            <tr><td>Desconto simplificado vigente</td><td id="tDescSimp">R$ 0,00</td></tr>
+            <tr><td>Base Simplificada p/ IRRF</td><td id="tBaseSimp">R$ 0,00</td></tr>
+            <tr><td>Base IRRF utilizada</td><td id="tBaseIR">R$ 0,00</td></tr>
+            <tr><td>Alíquota IR</td><td id="tAliqIR">0%</td></tr>
+            <tr><td>Parcela a deduzir</td><td id="tDeduzir">R$ 0,00</td></tr>
+            <tr><td>IRRF a reter</td><td id="tIR">R$ 0,00</td></tr>
+            <tr><td>ISS retido (opcional)</td><td id="tISS">R$ 0,00</td></tr>
+            <tr><td><b>Líquido ao autônomo</b></td><td id="tLiquido"><b>R$ 0,00</b></td></tr>
+          </tbody>
+        </table>
+
+        <div class="actions">
+          <button class="accent" onclick="printRecibo()">Gerar Recibo (Imprimir / PDF)</button>
+          <button class="secondary" onclick="resetForm()">Limpar</button>
+          <button class="ghost" onclick="exportarJSON()">Baixar JSON</button>
+          <label class="badge" style="cursor:pointer"><input id="impFile" type="file" accept="application/json" style="display:none" onchange="importarJSON(event)">Carregar JSON</label>
+        </div>
+
+        <div class="separator"></div>
+        <div class="note">
+          <b>Parâmetros oficiais 2025:</b> teto previdenciário R$ <span id="pTeto"></span> •
+          dependente mensal R$ <span id="pDep"></span> • desconto simplificado (jan–abr) R$ <span id="pSimp1"></span> • (mai–dez) R$ <span id="pSimp2"></span>.
+          <br><small class="mono">Fontes: Receita Federal — “Tributação de 2025” (tabela IRRF e desconto simplificado) e INSS/Gov.br (teto do RGPS).</small>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">6) Encargos do Tomador (opcional)</div>
+        <div class="row split">
+          <div><label>INSS Patronal (%)</label><input id="patronal" inputmode="decimal" value="20,00"></div>
+          <div><label>RAT (%)</label><input id="rat" inputmode="decimal" value="1,00"></div>
+        </div>
+        <div class="row"><label>Terceiros/Sistema S (%)</label><input id="terc" inputmode="decimal" value="5,80"></div>
+        <table class="table">
+          <tbody>
+            <tr><td>Encargos do Tomador (estimativa)</td><td id="tEncargos">R$ 0,00</td></tr>
+          </tbody>
+        </table>
+        <div class="hint">Calculado sobre a <b>mesma base do INSS</b> (ou 20% do frete se TAC). Ajuste as alíquotas reais do seu caso (CNAE/FAP).</div>
+      </div>
+
+      <!-- Área de Recibo imprimível -->
+      <div class="card print-area" id="printArea">
+        <div style="text-align:center;margin-bottom:8px">
+          <div style="font-size:18px;font-weight:800;color:var(--c-primary)">RECIBO DE PAGAMENTO A AUTÔNOMO (RPA)</div>
+          <div style="color:#5f7289">Gerado automaticamente pelo formulário RPA 2025</div>
+        </div>
+        <div class="separator"></div>
+        <div class="split">
+          <div>
+            <div class="section-title" style="margin-top:0">Tomador</div>
+            <div><b>Razão social:</b> <span id="rTomador"></span></div>
+            <div><b>CNPJ:</b> <span id="rCNPJ"></span></div>
+            <div><b>Município/UF:</b> <span id="rTomMun"></span></div>
+            <div><b>Endereço:</b> <span id="rTomEnd"></span></div>
+          </div>
+          <div>
+            <div class="section-title" style="margin-top:0">Prestador (Autônomo)</div>
+            <div><b>Nome:</b> <span id="rPrest"></span></div>
+            <div><b>CPF:</b> <span id="rCPF"></span></div>
+            <div><b>NIT/PIS:</b> <span id="rNIT"></span></div>
+            <div><b>Município/UF:</b> <span id="rPrestMun"></span></div>
+          </div>
+        </div>
+        <div style="margin-top:8px">
+          <div><b>Descrição do serviço:</b> <span id="rDesc"></span></div>
+          <div><b>Competência:</b> <span id="rComp"></span> &nbsp; • &nbsp; <b>Data do pagamento:</b> <span id="rData"></span></div>
+        </div>
+
+        <table class="table" style="margin-top:10px">
+          <thead><tr><th>Descrição</th><th>Valor (R$)</th></tr></thead>
+          <tbody>
+            <tr><td>Valor bruto do RPA</td><td id="rBruto"></td></tr>
+            <tr><td>(-) INSS retido (11% c/ teto)</td><td id="rINSS"></td></tr>
+            <tr><td>(-) IRRF</td><td id="rIR"></td></tr>
+            <tr><td>(-) ISS (opcional)</td><td id="rISS"></td></tr>
+            <tr><td><b>Valor líquido ao autônomo</b></td><td id="rLiquido"><b></b></td></tr>
+          </tbody>
+        </table>
+
+        <div style="margin-top:12px;font-size:12px;color:#5c6a78">
+          INSS retido conforme art. 4º da Lei 10.666/2003 (retenção pela empresa do contribuinte individual) e teto previdenciário vigente.
+          IRRF calculado pela tabela mensal de 2025 (jan–abr e a partir de maio/2025), utilizando o método mais favorável entre deduções legais e desconto simplificado mensal.
+        </div>
+
+        <div class="split" style="margin-top:26px">
+          <div>
+            <div style="height:90px;border:1px solid #ccd8ea;border-radius:10px"></div>
+            <div style="text-align:center;font-size:12px;margin-top:4px">Assinatura do Tomador</div>
+          </div>
+          <div>
+            <div style="height:90px;border:1px solid #ccd8ea;border-radius:10px"></div>
+            <div style="text-align:center;font-size:12px;margin-top:4px">Assinatura do Prestador</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>© 2025 • Modelo RPA 2025 • Tabelas oficiais de IRRF e INSS — ver notas na página.</div>
+    </div>
+  </div>
+
+<script>
+// ========================= PARÂMETROS 2025 =========================
+const PARAMS = {
+  INSS_TETO: 8157.41, // teto RGPS 2025 (Gov.br)
+  INSS_ALIQ_AUTONOMO: 0.11, // retenção para contribuinte individual (Lei 10.666/2003 + orientação RFB)
+  INSS_BASE_TAC_PERCENT: 0.20, // TAC: base = 20% do frete
+  IR_DEDUCAO_DEP: 189.59, // por dependente
+  IR_DESC_SIMP_JAN_ABR: 564.80,
+  IR_DESC_SIMP_MAI_DEZ: 607.20,
+  IRRF_TABELA: {
+    // Tabelas com base inferior, alíquota e parcela a deduzir (Receita Federal – "Tributação de 2025")
+    JAN_ABR: [
+      {base: 0.00,     aliq: 0.00,  ded: 0.00},
+      {base: 2259.21,  aliq: 0.075, ded: 169.44},
+      {base: 2826.66,  aliq: 0.15,  ded: 381.44},
+      {base: 3751.06,  aliq: 0.225, ded: 662.77},
+      {base: 4664.69,  aliq: 0.275, ded: 896.00},
+    ],
+    MAI_DEZ: [
+      {base: 0.00,     aliq: 0.00,  ded: 0.00},
+      {base: 2428.81,  aliq: 0.075, ded: 182.16},
+      {base: 2826.66,  aliq: 0.15,  ded: 394.16},
+      {base: 3751.06,  aliq: 0.225, ded: 675.49},
+      {base: 4664.69,  aliq: 0.275, ded: 908.73},
+    ]
+  }
+};
+
+// ========================= FUNÇÕES UTIL =========================
+const brl = (v) => v.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const pct = (v) => (v*100).toLocaleString('pt-BR', {maximumFractionDigits:2}) + '%';
+
+function parseBRLInput(str){
+  if(!str) return 0;
+  // Aceita formatos "1.234,56" ou "1234.56" ou "1234"
+  let s = String(str).trim().replace(/\s/g,'');
+  s = s.replace(/R\$\s?/g, '');
+  // if comma only present as decimal separator
+  if (/,\d{1,2}$/.test(s) || (s.indexOf(',')>=0 && s.indexOf('.')>=0)){
+    s = s.replace(/\./g,'').replace(',', '.');
+  }
+  // Remove qualquer caractere não-numérico exceto ponto e menos
+  s = s.replace(/[^0-9.-]/g, '');
+  const n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+
+function formatBRLInput(el){
+  const n = parseBRLInput(el.value);
+  el.value = n === 0 ? '' : n.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function monthStr(val){ if(!val) return ''; const [y,m]=val.split('-'); return `${m}/${y}`; }
+function dateStr(val){ if(!val) return ''; const d = new Date(val); return d.toLocaleDateString('pt-BR'); }
+
+function tabelaAtual(dateISO){
+  if(!dateISO) return {tab:PARAMS.IRRF_TABELA.MAI_DEZ, simp:PARAMS.IR_DESC_SIMP_MAI_DEZ, label:'(mai–dez)'};
+  const d = new Date(dateISO);
+  const m = d.getMonth()+1;
+  if(m<=4) return {tab:PARAMS.IRRF_TABELA.JAN_ABR, simp:PARAMS.IR_DESC_SIMP_JAN_ABR, label:'(jan–abr)'};
+  return {tab:PARAMS.IRRF_TABELA.MAI_DEZ, simp:PARAMS.IR_DESC_SIMP_MAI_DEZ, label:'(mai–dez)'};
+}
+
+function faixaIR(base, tab){
+  // tab com bases inferiores ordenadas
+  let faixa = tab[0];
+  for(const f of tab){
+    if(base >= f.base){ faixa = f; } else { break; }
+  }
+  return faixa;
+}
+
+// ========================= CÁLCULO =========================
+function calcular(){
+  const bruto = parseBRLInput(document.getElementById('bruto').value);
+  const isTAC = document.getElementById('isTAC').value === 'sim';
+  const issAliq = parseBRLInput(document.getElementById('issAliq').value);
+  const issRetem = document.getElementById('issRetem').value === 'sim';
+  const deps = parseInt(document.getElementById('deps').value || '0', 10) || 0;
+  const pensao = parseBRLInput(document.getElementById('pensao').value);
+  const opcaoIR = document.getElementById('opcaoIR').value;
+  const dataPagto = document.getElementById('dataPagto').value;
+
+  const {tab, simp, label} = tabelaAtual(dataPagto);
+
+  // Base INSS (TAC usa 20% do frete)
+  const baseINSS = isTAC ? bruto * PARAMS.INSS_BASE_TAC_PERCENT : bruto;
+  // INSS retido 11% com teto
+  const inssRetido = Math.round(Math.min(baseINSS, PARAMS.INSS_TETO) * PARAMS.INSS_ALIQ_AUTONOMO * 100) / 100;
+
+  // Bases IR
+  const baseLegal = Math.max(0, bruto - inssRetido - deps * PARAMS.IR_DEDUCAO_DEP - pensao);
+  const baseSimp  = Math.max(0, bruto - simp);
+  let baseIR = baseLegal;
+  if(opcaoIR === 'Automático'){ baseIR = Math.min(baseLegal, baseSimp); }
+  else if(opcaoIR === 'Desconto Simplificado'){ baseIR = baseSimp; }
+  // Faixa IR
+  const faixa = faixaIR(baseIR, tab);
+  const aliquota = faixa.aliq;
+  const parcelaDed = faixa.ded;
+  const irrf = Math.max(0, Math.round((baseIR * aliquota - parcelaDed) * 100) / 100);
+
+  const iss = issRetem ? Math.round(bruto * (issAliq/100) * 100)/100 : 0;
+  const liquido = Math.round((bruto - inssRetido - irrf - iss) * 100) / 100;
+
+  // Encargos do tomador (estimativa)
+  const patronal = parseBRLInput(document.getElementById('patronal').value);
+  const rat      = parseBRLInput(document.getElementById('rat').value);
+  const terc     = parseBRLInput(document.getElementById('terc').value);
+  const encargos = Math.round(baseINSS * ((patronal+rat+terc)/100) * 100) / 100;
+
+  // KPIs
+  document.getElementById('kBaseINSS').innerText = brl(baseINSS);
+  document.getElementById('kINSS').innerText = brl(inssRetido);
+  document.getElementById('kIR').innerText = brl(irrf);
+  document.getElementById('kLiquido').innerText = brl(liquido);
+
+  // Tabela
+  document.getElementById('tBruto').innerText = brl(bruto);
+  document.getElementById('tBaseINSS').innerText = brl(baseINSS);
+  document.getElementById('tINSS').innerText = brl(inssRetido);
+  document.getElementById('tBaseLegal').innerText = brl(baseLegal);
+  document.getElementById('tDescSimp').innerText = brl(simp) + ' ' + label;
+  document.getElementById('tBaseSimp').innerText = brl(baseSimp);
+  document.getElementById('tBaseIR').innerText = brl(baseIR);
+  document.getElementById('tAliqIR').innerText = pct(aliquota);
+  document.getElementById('tDeduzir').innerText = brl(parcelaDed);
+  document.getElementById('tIR').innerText = brl(irrf);
+  document.getElementById('tISS').innerText = brl(iss);
+  document.getElementById('tLiquido').innerHTML = '<b>'+brl(liquido)+'</b>';
+  document.getElementById('tEncargos').innerText = brl(encargos);
+
+  // Parâmetros no rodapé
+  document.getElementById('pTeto').innerText = PARAMS.INSS_TETO.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  document.getElementById('pDep').innerText = PARAMS.IR_DEDUCAO_DEP.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  document.getElementById('pSimp1').innerText = PARAMS.IR_DESC_SIMP_JAN_ABR.toLocaleString('pt-BR',{minimumFractionDigits:2});
+  document.getElementById('pSimp2').innerText = PARAMS.IR_DESC_SIMP_MAI_DEZ.toLocaleString('pt-BR',{minimumFractionDigits:2});
+
+  // Recibo
+  document.getElementById('rTomador').innerText = document.getElementById('tomadorNome').value || '—';
+  document.getElementById('rCNPJ').innerText = document.getElementById('tomadorCnpj').value || '—';
+  document.getElementById('rTomMun').innerText = document.getElementById('tomadorMun').value || '—';
+  document.getElementById('rTomEnd').innerText = document.getElementById('tomadorEnd').value || '—';
+
+  document.getElementById('rPrest').innerText = document.getElementById('prestNome').value || '—';
+  document.getElementById('rCPF').innerText = document.getElementById('prestCpf').value || '—';
+  document.getElementById('rNIT').innerText = document.getElementById('prestNIT').value || '—';
+  document.getElementById('rPrestMun').innerText = document.getElementById('prestMun').value || '—';
+
+  document.getElementById('rDesc').innerText = document.getElementById('desc').value || '—';
+  document.getElementById('rComp').innerText = monthStr(document.getElementById('competencia').value) || '—';
+  document.getElementById('rData').innerText = dateStr(document.getElementById('dataPagto').value) || '—';
+
+  document.getElementById('rBruto').innerText = brl(bruto);
+  document.getElementById('rINSS').innerText = brl(inssRetido);
+  document.getElementById('rIR').innerText = brl(irrf);
+  document.getElementById('rISS').innerText = brl(iss);
+  document.getElementById('rLiquido').innerText = brl(liquido);
+}
+
+// ========================= EVENTOS =========================
+['tomadorNome','tomadorCnpj','tomadorMun','tomadorEnd','prestNome','prestCpf','prestNIT','prestMun',
+ 'desc','dataPagto','competencia','bruto','isTAC','issAliq','issRetem','deps','pensao','opcaoIR',
+ 'patronal','rat','terc'].forEach(id=>{
+  const el = document.getElementById(id);
+  el.addEventListener('input', ()=>{ if(['bruto','issAliq','pensao','patronal','rat','terc'].includes(id)) formatBRLInput(el); calcular(); });
+  el.addEventListener('change', ()=>{ if(['bruto','issAliq','pensao','patronal','rat','terc'].includes(id)) formatBRLInput(el); calcular(); });
+});
+
+// Inicial
+window.addEventListener('DOMContentLoaded',()=>{
+  calcular();
+});
+
+// ========================= AÇÕES =========================
+function resetForm(){
+  document.querySelectorAll('input, textarea, select').forEach(el=>{
+    if(el.type==='file') return;
+    if(el.id==='opcaoIR'){ el.value='Automático'; return; }
+    if(['issRetem','isTAC'].includes(el.id)){ el.value='nao'; return; }
+    if(['patronal','rat','terc'].includes(el.id)){ /* mantem defaults */ return; }
+    el.value='';
+  });
+  calcular();
+}
+
+function printRecibo(){
+  // mostra apenas a área de recibo na impressão
+  window.print();
+}
+
+function exportarJSON(){
+  const data = {};
+  document.querySelectorAll('#tomadorNome,#tomadorCnpj,#tomadorMun,#tomadorEnd,#prestNome,#prestCpf,#prestNIT,#prestMun,#desc,#dataPagto,#competencia,#bruto,#isTAC,#issAliq,#issRetem,#deps,#pensao,#opcaoIR,#patronal,#rat,#terc').forEach(el=>{
+    data[el.id]=el.value;
+  });
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'rpa_2025_dados.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importarJSON(ev){
+  const f = ev.target.files[0];
+  if(!f) return;
+  const fr = new FileReader();
+  fr.onload = ()=>{
+    try{
+      const data = JSON.parse(fr.result);
+      for(const [k,v] of Object.entries(data)){
+        const el = document.getElementById(k);
+        if(el) el.value = v;
+      }
+      calcular();
+    }catch(e){ alert('Arquivo inválido.'); }
+  };
+  fr.readAsText(f);
+}
+
+// ========================= MÁSCARAS SIMPLES CPF/CNPJ =========================
+function maskCpfCnpj(val){
+  const s = val.replace(/\D/g,'');
+  if(s.length<=11){
+    return s.replace(/(\d{3})(\d)/,'$1.$2')
+            .replace(/(\d{3})(\d)/,'$1.$2')
+            .replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+  }else{
+    return s.replace(/^(\d{2})(\d)/,'$1.$2')
+            .replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3')
+            .replace(/\.(\d{3})(\d)/,'.$1/$2')
+            .replace(/(\d{4})(\d)/,'$1-$2');
+  }
+}
+document.getElementById('prestCpf').addEventListener('input', e=>{
+  const i = e.target; const p = i.selectionStart;
+  i.value = maskCpfCnpj(i.value);
+});
+document.getElementById('tomadorCnpj').addEventListener('input', e=>{
+  const i = e.target; i.value = maskCpfCnpj(i.value);
+});
+</script>
+</body>
+</html>
